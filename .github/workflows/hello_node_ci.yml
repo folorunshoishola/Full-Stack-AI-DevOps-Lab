@@ -19,7 +19,7 @@ jobs:
             - name: Setup Node.js
               uses: actions/setup-node@v7
               with:
-                node-version: ''
+                node-version: 25
                 node-version-file: ''
 
             - name: Install Dependencies
