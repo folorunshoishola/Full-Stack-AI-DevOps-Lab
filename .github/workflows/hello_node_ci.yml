@@ -1,0 +1,54 @@
+name: Second CI
+
+
+on:
+    push:
+        branches: ["main"]
+
+    workflow_dispatch:
+
+jobs:
+    build-test:
+        runs-on: ubuntu-latest
+
+        steps:
+
+            - name: Check out Code
+              uses: actions/checkout@v7
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                node-version: ''
+                node-version-file: ''
+
+            - name: Install Dependencies
+              working-directory: Full-Stack-AI-DevOps-Lab/docker/app1-hello/node
+              run: npm ci
+            - name : Run Tests
+              working-directory: Full-Stack-AI-DevOps-Lab/docker/app1-hello/node
+              run: npm test --if-present
+
+    build-build-push:
+        needs: build-test
+        runs-on: ubuntu-latest
+
+        steps:
+
+            - name: Check out Code
+              uses: actions/checkout@v7
+
+            - name: Login to DockerHub
+              uses: docker/login-action@v4
+              with:
+                username: ${{ secrets.DOCKERHUB_USERNAME }}
+                password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+            - name: Build and Push
+              uses: docker/build-push-action@v7
+              with:
+                context: Full-Stack-AI-DevOps-Lab/docker/app1-hello/node/
+                push: true
+                tags: |
+                  ${{ secrets.DOCKERHUB_USERNAME }}/hello-node:latest
+
